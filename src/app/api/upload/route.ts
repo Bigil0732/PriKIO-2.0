@@ -30,6 +30,22 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Failed to upload file to storage' }, { status: 500 })
     }
 
+    // Generate a signed URL for the uploaded file (valid for 24 hours)
+    let signedUrl = ''
+    try {
+      const { data: signedUrlData, error: signedUrlError } = await supabase.storage
+        .from('documents')
+        .createSignedUrl(storagePath, 60 * 60 * 24)
+      
+      if (signedUrlError) {
+        console.error('Signed URL generation error:', signedUrlError)
+      } else if (signedUrlData) {
+        signedUrl = signedUrlData.signedUrl
+      }
+    } catch (err) {
+      console.error('Signed URL exception:', err)
+    }
+
     // Determine total pages via simple PDF text matching
     let pageCount = 1
     if (file.type === 'application/pdf') {
@@ -45,6 +61,7 @@ export async function POST(request: Request) {
       file_id: crypto.randomUUID(),
       filename: file.name,
       storage_path: storagePath,
+      signed_url: signedUrl,
       pages_selected: 'All',
       copies: 1,
       color_mode: 'B&W',
@@ -91,7 +108,8 @@ export async function POST(request: Request) {
       job_id: jobId,
       otp: otp,
       expires_in: 900,
-      page_count: pageCount
+      page_count: pageCount,
+      signed_url: signedUrl
     })
 
   } catch (error: any) {

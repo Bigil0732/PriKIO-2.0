@@ -43,6 +43,7 @@ export default function ReviewPage() {
             id: f.id,
             fileName: f.fileName,
             storage_path: `${f.job_id}/${f.fileName}`,
+            signed_url: f.signed_url,
             fileUrl: f.url,
             fileSizeMb: parseFloat(f.fileSizeMb),
             pageCount: f.pageCount,

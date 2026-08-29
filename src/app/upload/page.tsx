@@ -15,7 +15,7 @@ export default function UploadScreen() {
   const abortControllerRef = useRef<AbortController | null>(null)
 
   const handleFiles = (incoming: FileList | File[]) => {
-    const allowedExtensions = ['.pdf', '.jpg', '.jpeg', '.png', '.doc', '.docx']
+    const allowedExtensions = ['.pdf', '.jpg', '.jpeg', '.png', '.doc', '.docx', '.xls', '.xlsx']
     const validFiles: File[] = []
     let rejectedCount = 0
 
@@ -29,7 +29,7 @@ export default function UploadScreen() {
     })
 
     if (rejectedCount > 0) {
-      alert(`Skipped ${rejectedCount} file(s). Only PDF, JPG, PNG, and Word formats are supported.`)
+      alert(`Skipped ${rejectedCount} file(s). Only PDF, JPG, PNG, Word, and Excel formats are supported.`)
     }
 
     const arr = validFiles.map((f) => ({
@@ -541,7 +541,7 @@ export default function UploadScreen() {
               <div className="up-card-inner">
                 <input
                   ref={inputRef} type="file" multiple
-                  accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"
+                  accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.xls,.xlsx"
                   style={{ display: "none" }}
                   onChange={(e) => {
                     if (e.target.files) handleFiles(e.target.files)
@@ -606,7 +606,7 @@ export default function UploadScreen() {
               )}
 
                 <div className="up-hint">✓ Preview pages before you print</div>
-                <div className="up-formats">Accepted formats: PDF, Word, JPG, PNG. Max 100MB per file</div>
+                <div className="up-formats">Accepted formats: PDF, Word, Excel, JPG, PNG. Max 100MB per file</div>
               </div>
             </div>
 

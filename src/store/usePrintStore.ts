@@ -8,6 +8,8 @@ export interface PrintFile {
   pageCount: number;
   pagesToPrint: string;
   originalFile?: File;
+  job_id?: string;
+  signed_url?: string;
 }
 
 interface PrintState {

@@ -31,6 +31,7 @@ export async function POST(request: Request) {
         file_id: bodyFile.id || crypto.randomUUID(),
         filename: bodyFile.fileName,
         storage_path: bodyFile.storage_path,
+        signed_url: bodyFile.signed_url || '',
         pages_selected: bodyFile.pageRange || 'All',
         copies: body.copies || 1,
         color_mode: body.colorMode === 'bw' ? 'B&W' : 'Color',

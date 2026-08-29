@@ -25,8 +25,16 @@ def print_job(job_id, file_info, supabase_client):
     logger.info(f"Downloading {storage_path} from Supabase...")
     
     try:
-        # Get the file data from the 'documents' bucket
-        response = supabase_client.storage.from_('documents').download(storage_path)
+        signed_url = file_info.get("signed_url")
+        if signed_url:
+            logger.info("Signed URL found, downloading directly via requests...")
+            import requests
+            r = requests.get(signed_url)
+            r.raise_for_status()
+            response = r.content
+        else:
+            # Get the file data from the 'documents' bucket
+            response = supabase_client.storage.from_('documents').download(storage_path)
         
         import tempfile
         import platform
@@ -34,6 +42,31 @@ def print_job(job_id, file_info, supabase_client):
         local_filepath = os.path.join(tempfile.gettempdir(), filename)
         with open(local_filepath, "wb") as f:
             f.write(response)
+
+        # Convert Office files (Word, Excel) to PDF using LibreOffice on Linux
+        if filename.lower().endswith(('.doc', '.docx', '.xls', '.xlsx')):
+            if platform.system() != "Windows":
+                logger.info(f"Office document detected. Converting {filename} to PDF via LibreOffice...")
+                try:
+                    temp_dir = tempfile.gettempdir()
+                    subprocess.run(
+                        ["libreoffice", "--headless", "--convert-to", "pdf", "--outdir", temp_dir, local_filepath],
+                        check=True,
+                        capture_output=True
+                    )
+                    base_name = os.path.splitext(filename)[0]
+                    pdf_filename = f"{base_name}.pdf"
+                    pdf_filepath = os.path.join(temp_dir, pdf_filename)
+                    if os.path.exists(pdf_filepath):
+                        local_filepath = pdf_filepath
+                        filename = pdf_filename
+                        logger.info(f"Successfully converted to PDF: {local_filepath}")
+                    else:
+                        logger.error("LibreOffice conversion completed but PDF file was not found!")
+                except Exception as e:
+                    logger.error(f"LibreOffice conversion failed: {str(e)}")
+            else:
+                logger.warning("LibreOffice conversion is only supported on Linux/Raspberry Pi. Windows will attempt default printing.")
             
         # Manually rotate image if landscape
         if orientation.lower() == "landscape" and filename.lower().endswith(('.jpg', '.jpeg', '.png')):

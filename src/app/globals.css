@@ -2226,4 +2226,219 @@ footer {
   border-color: #EF4444;
 }
 
+/* ─── CUSTOM PREMIUM DESIGN OVERRIDES ─── */
+
+/* 1. Global Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(13, 31, 60, 0.12);
+  border-radius: 999px;
+  transition: background 0.3s ease;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(13, 31, 60, 0.3);
+}
+
+/* For dark mode / Pi setup pages scrollbars */
+.up-root ::-webkit-scrollbar-thumb,
+.left-panel ::-webkit-scrollbar-thumb,
+.desktop-left-panel ::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.15);
+}
+.up-root ::-webkit-scrollbar-thumb:hover,
+.left-panel ::-webkit-scrollbar-thumb:hover,
+.desktop-left-panel ::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+/* 2. Premium Background Glows for Landing Page */
+.desktop-only-landing {
+  position: relative;
+  background: #f4f6fa !important;
+}
+
+.desktop-only-landing::before {
+  content: '';
+  position: fixed;
+  top: -15%;
+  left: -15%;
+  width: 60vw;
+  height: 60vw;
+  background: radial-gradient(circle, rgba(74, 95, 193, 0.15) 0%, rgba(255, 255, 255, 0) 70%);
+  border-radius: 50%;
+  filter: blur(120px);
+  z-index: 0;
+  pointer-events: none;
+  animation: floatingGlow 22s infinite alternate ease-in-out;
+}
+
+.desktop-only-landing::after {
+  content: '';
+  position: fixed;
+  bottom: -20%;
+  right: -20%;
+  width: 70vw;
+  height: 70vw;
+  background: radial-gradient(circle, rgba(43, 78, 170, 0.12) 0%, rgba(255, 255, 255, 0) 70%);
+  border-radius: 50%;
+  filter: blur(140px);
+  z-index: 0;
+  pointer-events: none;
+  animation: floatingGlow 28s infinite alternate-reverse ease-in-out;
+}
+
+@keyframes floatingGlow {
+  0% {
+    transform: translate(0, 0) scale(1) rotate(0deg);
+  }
+  50% {
+    transform: translate(8%, 12%) scale(1.15) rotate(180deg);
+  }
+  100% {
+    transform: translate(-5%, -5%) scale(0.9) rotate(360deg);
+  }
+}
+
+/* 3. Glassmorphism Navigation Bar & Popovers */
+.top-nav-pill {
+  background: rgba(255, 255, 255, 0.6) !important;
+  backdrop-filter: blur(20px) saturate(190%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(190%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.5) !important;
+  box-shadow: 0 10px 40px -10px rgba(13, 31, 60, 0.08) !important;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.top-nav-pill:hover {
+  background: rgba(255, 255, 255, 0.7) !important;
+  box-shadow: 0 16px 48px -8px rgba(13, 31, 60, 0.12) !important;
+}
+
+.profile-popover-container {
+  background: rgba(255, 255, 255, 0.8) !important;
+  backdrop-filter: blur(24px) !important;
+  -webkit-backdrop-filter: blur(24px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.6) !important;
+  box-shadow: 0 20px 50px -15px rgba(13, 31, 60, 0.15) !important;
+}
+
+/* 4. Beautiful Soft Gradient for Upload Dark Screens */
+.up-root {
+  background: radial-gradient(circle at 30% 20%, #1e2a52 0%, #111827 100%) !important;
+}
+
+.left-panel,
+.desktop-left-panel,
+[class*="left-panel"],
+[class*="leftPanel"],
+[class*="LeftPanel"] {
+  background: radial-gradient(circle at 10% 20%, #1e294b 0%, #0f172a 100%) !important;
+  position: relative;
+}
+
+.left-panel::after,
+.desktop-left-panel::after {
+  content: '';
+  position: absolute;
+  top: 10%;
+  left: 10%;
+  width: 80%;
+  height: 80%;
+  background: radial-gradient(circle, rgba(74, 95, 193, 0.06) 0%, rgba(0,0,0,0) 80%);
+  filter: blur(60px);
+  pointer-events: none;
+}
+
+/* 5. Smooth Lift Transitions for Cards */
+.workflow-card,
+.cap-card,
+.about-card,
+.rates-card,
+.up-file-card,
+.toggle-card,
+.range-row,
+.file-card {
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), 
+              box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1), 
+              border-color 0.3s ease, 
+              background 0.3s ease !important;
+}
+
+.workflow-card:hover,
+.cap-card:hover,
+.about-card:hover,
+.up-file-card:hover {
+  transform: translateY(-6px) scale(1.005) !important;
+  box-shadow: 0 20px 40px -16px rgba(13, 31, 60, 0.08) !important;
+  border-color: rgba(74, 95, 193, 0.3) !important;
+}
+
+.toggle-card:hover:not(.active) {
+  transform: translateY(-2px) !important;
+  box-shadow: 0 8px 16px -8px rgba(13, 31, 60, 0.1) !important;
+}
+
+.toggle-card.active {
+  transform: translateY(-2px) !important;
+  box-shadow: 0 12px 24px -10px rgba(43, 78, 170, 0.2) !important;
+}
+
+/* 6. Premium Active Button Bounce & Glows */
+.btn-primary,
+.pay-btn,
+.confirm-btn,
+.or-proceed,
+.up-btn-upload,
+.scan-btn-primary,
+.auth-btn,
+.up-select-btn {
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-primary::after,
+.pay-btn::after,
+.confirm-btn::after,
+.or-proceed::after,
+.up-btn-upload::after,
+.scan-btn-primary::after,
+.auth-btn::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.15), transparent);
+  transition: 0.5s;
+}
+
+.btn-primary:hover::after,
+.pay-btn:hover::after,
+.confirm-btn:hover::after,
+.or-proceed:hover::after,
+.up-btn-upload:hover::after,
+.scan-btn-primary:hover::after,
+.auth-btn:hover::after {
+  left: 100%;
+  transition: 0.8s ease-in-out;
+}
+
+.btn-primary:active,
+.pay-btn:active,
+.confirm-btn:active,
+.or-proceed:active,
+.up-btn-upload:active,
+.scan-btn-primary:active,
+.auth-btn:active {
+  transform: scale(0.96) translateY(0) !important;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1) !important;
+}
+
 
