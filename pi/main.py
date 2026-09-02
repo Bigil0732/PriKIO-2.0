@@ -7,9 +7,12 @@ import subprocess
 import asyncio
 from dotenv import load_dotenv
 from supabase import create_client, Client, acreate_client
-from printer import print_job
-
 load_dotenv()
+# Also load .env.local from root directory if present
+env_local_path = os.path.join(os.path.dirname(__file__), "..", ".env.local")
+if os.path.exists(env_local_path):
+    load_dotenv(env_local_path, override=True)
+
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(message)s')
 logger = logging.getLogger(__name__)

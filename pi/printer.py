@@ -43,12 +43,52 @@ def print_job(job_id, file_info, supabase_client):
         with open(local_filepath, "wb") as f:
             f.write(response)
 
-        # Convert Office files (Word, Excel) to PDF using LibreOffice on Linux
-        if filename.lower().endswith(('.doc', '.docx', '.xls', '.xlsx')):
-            if platform.system() != "Windows":
-                logger.info(f"Office document detected. Converting {filename} to PDF via LibreOffice...")
+        # Convert Office files (Word, Excel, PowerPoint) to PDF using ConvertAPI (or LibreOffice fallback)
+        office_extensions = ('.doc', '.docx', '.xls', '.xlsx', '.ppt', '.pptx', '.odt', '.rtf', '.txt')
+        if filename.lower().endswith(office_extensions):
+            temp_dir = tempfile.gettempdir()
+            convert_api_key = os.getenv("CONVERT_API_KEY") or os.getenv("CONVERTAPI_SECRET")
+            converted_pdf_path = None
+
+            # 1. Try ConvertAPI if API key is provided
+            if convert_api_key:
+                ext = os.path.splitext(filename)[1].lstrip('.').lower()
+                logger.info(f"Office document detected ({filename}). Converting to PDF via ConvertAPI...")
                 try:
-                    temp_dir = tempfile.gettempdir()
+                    try:
+                        import convertapi
+                        convertapi.api_secret = convert_api_key
+                        result = convertapi.convert('pdf', {'File': local_filepath}, timeout=60)
+                        saved_files = result.save_files(temp_dir)
+                        if saved_files:
+                            converted_pdf_path = saved_files[0]
+                    except ImportError:
+                        # Direct REST API call if convertapi module is not installed
+                        logger.info("convertapi python module not installed; sending HTTP request to ConvertAPI endpoint...")
+                        import requests
+                        import base64
+                        url = f"https://v2.convertapi.com/convert/{ext}/to/pdf?Secret={convert_api_key}"
+                        with open(local_filepath, 'rb') as f:
+                            r = requests.post(url, files={'File': (filename, f)})
+                        r.raise_for_status()
+                        data = r.json()
+                        file_info = data['Files'][0]
+                        pdf_bytes = base64.b64decode(file_info['FileData'])
+                        converted_pdf_path = os.path.join(temp_dir, file_info['FileName'])
+                        with open(converted_pdf_path, 'wb') as f_out:
+                            f_out.write(pdf_bytes)
+
+                    if converted_pdf_path and os.path.exists(converted_pdf_path):
+                        local_filepath = converted_pdf_path
+                        filename = os.path.basename(converted_pdf_path)
+                        logger.info(f"Successfully converted to PDF via ConvertAPI: {local_filepath}")
+                except Exception as e:
+                    logger.error(f"ConvertAPI conversion failed: {str(e)}")
+
+            # 2. Fallback to LibreOffice if ConvertAPI didn't produce a PDF and on Linux
+            if not converted_pdf_path and platform.system() != "Windows":
+                logger.info(f"Attempting LibreOffice conversion for {filename}...")
+                try:
                     subprocess.run(
                         ["libreoffice", "--headless", "--convert-to", "pdf", "--outdir", temp_dir, local_filepath],
                         check=True,
@@ -60,13 +100,14 @@ def print_job(job_id, file_info, supabase_client):
                     if os.path.exists(pdf_filepath):
                         local_filepath = pdf_filepath
                         filename = pdf_filename
-                        logger.info(f"Successfully converted to PDF: {local_filepath}")
+                        logger.info(f"Successfully converted to PDF via LibreOffice: {local_filepath}")
                     else:
                         logger.error("LibreOffice conversion completed but PDF file was not found!")
                 except Exception as e:
                     logger.error(f"LibreOffice conversion failed: {str(e)}")
-            else:
-                logger.warning("LibreOffice conversion is only supported on Linux/Raspberry Pi. Windows will attempt default printing.")
+            elif not converted_pdf_path and platform.system() == "Windows":
+                logger.warning("ConvertAPI was not used and LibreOffice conversion is only supported on Linux/Raspberry Pi. Windows will attempt default printing.")
+
             
         # Manually rotate image if landscape
         if orientation.lower() == "landscape" and filename.lower().endswith(('.jpg', '.jpeg', '.png')):
